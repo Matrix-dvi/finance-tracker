@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2563eb">
@@ -83,6 +83,11 @@ input,select,textarea{width:100%;padding:11px;border-radius:12px;border:1px soli
 svg text{font-size:10px;fill:var(--tx);paint-order:stroke;stroke:var(--card);stroke-width:3px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 
+/* ===== app feel ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;touch-action:pan-x pan-y}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y;overscroll-behavior:none;cursor:default}
+input,textarea{-webkit-user-select:text;user-select:text}
+img,svg,a{-webkit-user-drag:none;-webkit-touch-callout:none}
 /* ===== design layer ===== */
 :root{--b1:#4f46e5;--b2:#7c3aed}
 :root{--bg:#f1f2f7;--card:#fff;--card2:#f5f6fa;--ln:#e6e8ef;--ac:#4f46e5;--ac2:#8b5cf6;--r:22px;--sh:0 1px 2px rgba(16,24,40,.04),0 10px 30px -8px rgba(16,24,40,.12);--ease:cubic-bezier(.2,.8,.2,1)}
@@ -850,6 +855,12 @@ document.addEventListener('change',function(e){
 });
 document.addEventListener('pointerdown',swDown);document.addEventListener('pointermove',swMove);document.addEventListener('pointerup',swUp);document.addEventListener('pointercancel',swUp);
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='qs')quickAdd()});
+
+/* no pinch / double-tap zoom, no context menu: feels like an app */
+['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+var lastTap=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lastTap<300&&!(e.target.closest&&e.target.closest('input,textarea,select')))e.preventDefault();lastTap=n},{passive:false});
+document.addEventListener('contextmenu',function(e){if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()});
 
 render();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
